@@ -1,0 +1,111 @@
+﻿@model List<LibraryManagementSystem.Models.Borrow>
+@{
+    ViewData["Title"] = "All Loans";
+    string filter = ViewBag.Filter ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">
+        <i class="bi bi-journal-bookmark me-2 text-primary"></i>All Loans
+        <span class="badge bg-secondary fs-6 ms-2">@Model.Count</span>
+    </h2>
+    <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
+</div>
+
+<div class="btn-group mb-3" role="group">
+    <a asp-action="Loans"
+       class="btn btn-sm @(filter == "" ? "btn-primary" : "btn-outline-primary")">All</a>
+    <a asp-action="Loans" asp-route-filter="active"
+       class="btn btn-sm @(filter == "active" ? "btn-primary" : "btn-outline-primary")">Active</a>
+    <a asp-action="Loans" asp-route-filter="overdue"
+       class="btn btn-sm @(filter == "overdue" ? "btn-danger" : "btn-outline-danger")">Overdue</a>
+    <a asp-action="Loans" asp-route-filter="returned"
+       class="btn btn-sm @(filter == "returned" ? "btn-success" : "btn-outline-success")">Returned</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Borrowed</th>
+                    <th>Due Date</th>
+                    <th>Returned</th>
+                    <th>Status</th>
+                    <th>Fine</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No loans found for this filter.
+                        </td>
+                    </tr>
+                }
+                @foreach (var b in Model)
+                {
+                    <tr class="@(b.IsOverdue ? "table-warning" : "")">
+                        <td>
+                            <strong>@b.User?.FullName</strong><br />
+                            <small class="text-muted">@b.User?.Email</small>
+                        </td>
+                        <td>
+                            <strong>@b.Book?.Title</strong><br />
+                            <small class="text-muted">@b.Book?.Author</small>
+                        </td>
+                        <td><small>@b.BorrowDate.ToString("dd MMM yyyy")</small></td>
+                        <td>
+                            <small class="@(b.IsOverdue ? "text-danger fw-bold" : "")">
+                                @b.DueDate.ToString("dd MMM yyyy")
+                            </small>
+                            @if (b.IsOverdue)
+                            {
+                                <br /><span class="badge bg-danger">@b.DaysOverdue day(s) overdue</span>
+                            }
+                        </td>
+                        <td>
+                            <small>
+                                @(b.ReturnDate.HasValue
+                                    ? b.ReturnDate.Value.ToString("dd MMM yyyy")
+                                    : "—")
+                            </small>
+                        </td>
+                        <td>
+                            @if (b.Status == LibraryManagementSystem.Models.BorrowStatus.Returned)
+                            {
+                                <span class="badge bg-success">Returned</span>
+                            }
+                            else if (b.IsOverdue)
+                            {
+
+                                <span class="badge bg-danger">Overdue</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-primary">Active</span>
+                            }
+                        </td>
+                        <td>
+                            @if (b.FineAmount > 0)
+                            {
+                                <span class="text-danger fw-semibold">$@b.FineAmount.ToString("0.00")</span>
+                            }
+                            else
+                            {
+
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

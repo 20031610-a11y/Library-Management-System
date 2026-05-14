@@ -1,0 +1,91 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    var featuredBooks = ViewBag.FeaturedBooks as List<LibraryManagementSystem.Models.Book>
+                        ?? new List<LibraryManagementSystem.Models.Book>();
+}
+
+<div class="p-5 mb-5 rounded-4 text-white text-center"
+     style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);">
+    <h1 class="display-5 fw-bold mb-3">
+        <i class="bi bi-book-half me-2"></i>Library Management System
+    </h1>
+    <p class="lead mb-4">Discover, borrow and manage books from our collection.</p>
+    <a asp-controller="Books" asp-action="Index" class="btn btn-light btn-lg px-4 me-2">
+        <i class="bi bi-search me-2"></i>Browse Books
+    </a>
+    @if (Context.Session.GetString("UserName") == null)
+    {
+        <a asp-controller="Account" asp-action="Register"
+           class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Join Free
+        </a>
+    }
+</div>
+
+<div class="row g-4 mb-5 text-center">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <i class="bi bi-book display-5 text-primary mb-3"></i>
+            <h2 class="fw-bold text-primary mb-1">@ViewBag.TotalBooks</h2>
+            <p class="text-muted mb-0">Books in Collection</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <i class="bi bi-people display-5 text-success mb-3"></i>
+            <h2 class="fw-bold text-success mb-1">@ViewBag.TotalMembers</h2>
+            <p class="text-muted mb-0">Registered Members</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <i class="bi bi-bookmark-check display-5 text-warning mb-3"></i>
+            <h2 class="fw-bold text-warning mb-1">@ViewBag.ActiveLoans</h2>
+            <p class="text-muted mb-0">Active Loans</p>
+        </div>
+    </div>
+</div>
+
+@if (featuredBooks.Any())
+{
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-star-fill text-warning me-2"></i>Featured Books
+    </h3>
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+        @foreach (var book in featuredBooks)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">@book.Genre</span>
+                        <h5 class="card-title fw-bold">@book.Title</h5>
+                        <p class="text-muted small mb-1">
+                            <i class="bi bi-person me-1"></i>@book.Author
+                        </p>
+                        <p class="card-text small text-muted">@book.Summary</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0
+                        d-flex justify-content-between align-items-center">
+                        <span class="badge @(book.AvailableCopies > 0 ? "bg-success" : "bg-danger")">
+                            @(book.AvailableCopies > 0 ? $"{book.AvailableCopies} Available" : "Unavailable")
+                        </span>
+                        <a asp-controller="Books" asp-action="Details"
+                           asp-route-id="@book.BookId"
+                           class="btn btn-sm btn-outline-primary">Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="card border-primary shadow-sm">
+    <div class="card-header bg-primary text-white fw-semibold">
+        <i class="bi bi-people-fill me-2"></i>Group Details
+    </div>
+    <div class="card-body">
+        <p class="mb-1"><strong>Assignment:</strong> Library Management System — ASP.NET Core MVC</p>
+        <p class="mb-1"><strong>Group Members:</strong> Person 1 (DB/Models) &middot; Person 2 (Controllers) &middot; Person 3 (Views) &middot; Person 4 (Auth/CSS)</p>
+        <p class="mb-0"><strong>Tech Stack:</strong> ASP.NET Core MVC &middot; Entity Framework Core &middot; SQL Server LocalDB &middot; Bootstrap 5</p>
+    </div>
+</div>

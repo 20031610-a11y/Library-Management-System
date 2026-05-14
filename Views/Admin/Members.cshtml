@@ -1,0 +1,81 @@
+﻿@model List<LibraryManagementSystem.Models.User>
+@{
+    ViewData["Title"] = "Members";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">
+        <i class="bi bi-people me-2 text-primary"></i>Members
+        <span class="badge bg-secondary fs-6 ms-2">@Model.Count</span>
+    </h2>
+    <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2">
+        <form method="get" asp-action="Members" class="d-flex gap-2">
+            <input type="text" name="search" value="@ViewBag.Search"
+                   class="form-control form-control-sm"
+                   placeholder="Search by name or email..." />
+            <button type="submit" class="btn btn-sm btn-primary px-3">Search</button>
+            <a asp-action="Members" class="btn btn-sm btn-outline-secondary px-3">Clear</a>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No members found.</td>
+                    </tr>
+                }
+                @{
+                    int row = 1;
+                }
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="text-muted small">@row++</td>
+                        <td><strong>@u.FullName</strong></td>
+                        <td><small>@u.Email</small></td>
+                        <td><small>@(u.PhoneNumber ?? "—")</small></td>
+                        <td><small>@u.CreatedAt.ToString("dd MMM yyyy")</small></td>
+                        <td>
+                            <span class="badge @(u.IsActive ? "bg-success" : "bg-secondary")">
+                                @(u.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" asp-action="ToggleMember" style="display:inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.UserId" />
+                                <button type="submit"
+                                        class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                        onclick="return confirm('@(u.IsActive ? "Deactivate" : "Activate") this member?')">
+                                    @(u.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

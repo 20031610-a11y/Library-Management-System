@@ -1,0 +1,149 @@
+﻿@{
+    ViewData["Title"] = "My Dashboard";
+    var borrows = ViewBag.Borrows as List<LibraryManagementSystem.Models.Borrow>
+                  ?? new List<LibraryManagementSystem.Models.Borrow>();
+    var user = ViewBag.User as LibraryManagementSystem.Models.User;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-person-circle me-2 text-primary"></i>My Dashboard
+        </h2>
+        @if (user != null)
+        {
+            <p class="text-muted mb-0">
+                Welcome back, <strong>@user.FullName</strong> &middot;
+                Member since @user.CreatedAt.ToString("MMM yyyy")
+            </p>
+        }
+    </div>
+    <a asp-controller="Books" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-search me-1"></i>Browse Books
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <h3 class="fw-bold text-primary mb-1">@ViewBag.ActiveCount</h3>
+            <p class="text-muted mb-0 small">Active Loans</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <h3 class="fw-bold text-danger mb-1">@ViewBag.OverdueCount</h3>
+            <p class="text-muted mb-0 small">Overdue Books</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <h3 class="fw-bold text-success mb-1">
+                @borrows.Count(b => b.Status == LibraryManagementSystem.Models.BorrowStatus.Returned)
+            </h3>
+            <p class="text-muted mb-0 small">Books Returned</p>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom fw-semibold">
+        <i class="bi bi-journal-bookmark me-2 text-primary"></i>Borrowing History
+    </div>
+    <div class="card-body p-0">
+        @if (!borrows.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                <p class="mb-1">You haven't borrowed any books yet.</p>
+                <a asp-controller="Books" asp-action="Index"
+                   class="btn btn-outline-primary btn-sm mt-2">Browse the catalogue</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book</th>
+                            <th>Borrowed</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Fine</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in borrows)
+                        {
+                            <tr class="@(b.IsOverdue ? "table-danger" : "")">
+                                <td>
+                                    <strong>@b.Book?.Title</strong><br />
+                                    <small class="text-muted">@b.Book?.Author</small>
+                                </td>
+                                <td><small>@b.BorrowDate.ToString("dd MMM yyyy")</small></td>
+                                <td>
+                                    <small class="@(b.IsOverdue ? "text-danger fw-bold" : "")">
+                                        @b.DueDate.ToString("dd MMM yyyy")
+                                    </small>
+                                    @if (b.IsOverdue)
+                                    {
+                                        <br /><span class="badge bg-danger">@b.DaysOverdue day(s) overdue</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (b.Status == LibraryManagementSystem.Models.BorrowStatus.Returned)
+                                    {
+                                        <span class="badge bg-success">Returned</span>
+                                    }
+                                    else if (b.IsOverdue)
+                                    {
+
+                                        <span class="badge bg-danger">Overdue</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge bg-primary">Active</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (b.FineAmount > 0)
+                                    {
+                                        <span class="text-danger fw-semibold">$@b.FineAmount.ToString("0.00")</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (b.Status == LibraryManagementSystem.Models.BorrowStatus.Active)
+                                    {
+                                        <form method="post" asp-controller="Books"
+                                              asp-action="Return" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="borrowId" value="@b.BorrowId" />
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-success"
+                                                    onclick="return confirm('Return this book?')">
+                                                <i class="bi bi-arrow-return-left me-1"></i>Return
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
