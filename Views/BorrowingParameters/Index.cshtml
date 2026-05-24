@@ -1,0 +1,75 @@
+﻿@model LibraryManagementSystem.Models.BorrowingParameter
+
+@{
+    ViewBag.Title = "Borrowing Parameters";
+}
+
+<h2>Borrowing Parameters</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p>
+    These rules apply to all borrowing activity. Values are stored in the
+    database and can be updated using the Edit button below.
+</p>
+
+<table class="table table-bordered" style="width: 60%;">
+    <tr>
+        <th>Maximum books per member</th>
+        <td>@Model.MaxBooksPerMember</td>
+    </tr>
+    <tr>
+        <th>Default loan period</th>
+        <td>@Model.LoanPeriodDays days</td>
+    </tr>
+    <tr>
+        <th>Renewal extension</th>
+        <td>@Model.RenewalDays days</td>
+    </tr>
+    <tr>
+        <th>Fine per day overdue</th>
+        <td>@Model.FinePerDay</td>
+    </tr>
+</table>
+
+<p>
+    <a asp-action="Edit" class="btn btn-primary">Edit Parameters</a>
+</p>
+
+<hr />
+
+<h3>Fine Calculator</h3>
+<p>Enter the due date and the actual return date to estimate the fine.</p>
+
+<form asp-action="CalculateFine" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group mb-3">
+        <label>Due Date</label>
+        <input type="date" name="dueDate" class="form-control"
+               style="width: 250px;" required />
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Return Date</label>
+        <input type="date" name="returnDate" class="form-control"
+               style="width: 250px;" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Calculate Fine</button>
+</form>
+
+@if (ViewBag.Calculated != null && ViewBag.Calculated == true)
+{
+    <hr />
+    <h4>Calculation Result</h4>
+    <table class="table" style="width: 60%;">
+        <tr><th>Due Date</th><td>@ViewBag.DueDate</td></tr>
+        <tr><th>Return Date</th><td>@ViewBag.ReturnDate</td></tr>
+        <tr><th>Days Late</th><td>@ViewBag.LateDays</td></tr>
+        <tr><th>Total Fine</th><td><strong>@ViewBag.Fine</strong></td></tr>
+    </table>
+}

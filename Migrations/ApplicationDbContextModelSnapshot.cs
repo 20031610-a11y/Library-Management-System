@@ -203,6 +203,31 @@ namespace Library_Management_System.Migrations
                     b.ToTable("Borrows");
                 });
 
+            modelBuilder.Entity("LibraryManagementSystem.Models.BorrowingParameter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("FinePerDay")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("LoanPeriodDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxBooksPerMember")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RenewalDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BorrowingParameters");
+                });
+
             modelBuilder.Entity("LibraryManagementSystem.Models.Feedback", b =>
                 {
                     b.Property<int>("FeedbackId")

@@ -7,12 +7,14 @@ using System.Text;
 
 namespace LibraryManagementSystem.Controllers
 {
+    [Route("Account/[action]")]
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext _db;
         public AccountController(ApplicationDbContext db) { _db = db; }
 
-        // Show login page
+        // ── GET: /Account/Login ────────────────────────────────
+        [HttpGet]
         public IActionResult Login()
         {
             if (HttpContext.Session.GetInt32("UserId") != null)
@@ -20,8 +22,9 @@ namespace LibraryManagementSystem.Controllers
             return View();
         }
 
-        // Process login form
-        [HttpPost, ValidateAntiForgeryToken]
+        // ── POST: /Account/Login ───────────────────────────────
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(string email, string password)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -40,21 +43,23 @@ namespace LibraryManagementSystem.Controllers
                 return View();
             }
 
-            // Save to session — this is how we know who's logged in
             HttpContext.Session.SetInt32("UserId", user.UserId);
             HttpContext.Session.SetString("UserName", user.FullName);
             HttpContext.Session.SetString("UserRole", user.Role.ToString());
 
-            return user.Role is UserRole.Admin or UserRole.Librarian
-                ? RedirectToAction("Dashboard", "Admin")
-                : RedirectToAction("Dashboard");
+            if (user.Role == UserRole.Admin || user.Role == UserRole.Librarian)
+                return RedirectToAction("Dashboard", "Admin");
+
+            return RedirectToAction("Dashboard", "Account");
         }
 
-        // Show register page
+        // ── GET: /Account/Register ─────────────────────────────
+        [HttpGet]
         public IActionResult Register() => View();
 
-        // Process register form
-        [HttpPost, ValidateAntiForgeryToken]
+        // ── POST: /Account/Register ────────────────────────────
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(
             User model, string password, string confirmPassword)
         {
@@ -79,14 +84,16 @@ namespace LibraryManagementSystem.Controllers
             await _db.SaveChangesAsync();
 
             TempData["Success"] = "Account created! Please log in.";
-            return RedirectToAction("Login");
+            return RedirectToAction("Login", "Account");
         }
 
-        // Member dashboard
+        // ── GET: /Account/Dashboard ────────────────────────────
+        [HttpGet]
         public async Task<IActionResult> Dashboard()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null) return RedirectToAction("Login");
+            if (userId == null)
+                return RedirectToAction("Login", "Account");
 
             var borrows = await _db.Borrows
                 .Include(b => b.Book)
@@ -102,11 +109,12 @@ namespace LibraryManagementSystem.Controllers
             return View();
         }
 
-        // Logout — clears the session
+        // ── GET: /Account/Logout ───────────────────────────────
+        [HttpGet]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Login");
+            return RedirectToAction("Login", "Account");
         }
 
         private static string HashPassword(string p)

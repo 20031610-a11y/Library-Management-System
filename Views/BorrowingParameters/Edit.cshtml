@@ -1,0 +1,39 @@
+﻿@model LibraryManagementSystem.Models.BorrowingParameter
+
+@{
+    ViewBag.Title = "Edit Borrowing Parameters";
+}
+
+<h2>Edit Borrowing Parameters</h2>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group mb-3">
+        <label asp-for="MaxBooksPerMember"></label>
+        <input asp-for="MaxBooksPerMember" class="form-control" style="width: 250px;" />
+        <span asp-validation-for="MaxBooksPerMember" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="LoanPeriodDays"></label>
+        <input asp-for="LoanPeriodDays" class="form-control" style="width: 250px;" />
+        <span asp-validation-for="LoanPeriodDays" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="RenewalDays"></label>
+        <input asp-for="RenewalDays" class="form-control" style="width: 250px;" />
+        <span asp-validation-for="RenewalDays" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="FinePerDay"></label>
+        <input asp-for="FinePerDay" class="form-control" style="width: 250px;" />
+        <span asp-validation-for="FinePerDay" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

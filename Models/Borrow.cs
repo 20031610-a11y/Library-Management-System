@@ -24,8 +24,10 @@ namespace LibraryManagementSystem.Models
         public DateTime BorrowDate { get; set; } = DateTime.Now;
 
         [Required]
+        // ✅ Fixed
+        
         [Display(Name = "Due Date")]
-        public DateTime DueDate { get; set; }
+        public DateTime DueDate { get; set; } = DateTime.Now.AddDays(10);
 
         [Display(Name = "Return Date")]
         public DateTime? ReturnDate { get; set; }

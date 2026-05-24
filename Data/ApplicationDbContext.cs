@@ -14,6 +14,7 @@ namespace LibraryManagementSystem.Data
         public DbSet<Borrow> Borrows { get; set; }
         public DbSet<Feedback> Feedbacks { get; set; }
         public DbSet<Library> Libraries { get; set; }
+        public DbSet<BorrowingParameter> BorrowingParameters { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -10,58 +10,75 @@
                 <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit — @Model.Title</h5>
             </div>
             <div class="card-body p-4">
-                <form method="post" asp-action="Edit">
+
+                <form method="post" asp-action="Edit" enctype="multipart/form-data">
                     @Html.AntiForgeryToken()
                     <input asp-for="BookId" type="hidden" />
                     <input asp-for="DateAdded" type="hidden" />
+
+                    @* Keep old image URL so it isn't lost if no new file is chosen *@
+                    <input asp-for="CoverImageUrl" type="hidden" />
+
                     <div class="row g-3">
+
                         <div class="col-md-8">
                             <label asp-for="Title" class="form-label fw-semibold"></label>
                             <input asp-for="Title" class="form-control" />
                             <span asp-validation-for="Title" class="text-danger small"></span>
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="ISBN" class="form-label fw-semibold"></label>
                             <input asp-for="ISBN" class="form-control" />
                         </div>
+
                         <div class="col-md-6">
                             <label asp-for="Author" class="form-label fw-semibold"></label>
                             <input asp-for="Author" class="form-control" />
                         </div>
+
                         <div class="col-md-6">
                             <label asp-for="Publisher" class="form-label fw-semibold"></label>
                             <input asp-for="Publisher" class="form-control" />
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="Genre" class="form-label fw-semibold"></label>
                             <input asp-for="Genre" class="form-control" />
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="PublicationYear" class="form-label fw-semibold"></label>
                             <input asp-for="PublicationYear" class="form-control" type="number" />
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="Language" class="form-label fw-semibold"></label>
                             <input asp-for="Language" class="form-control" />
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="TotalCopies" class="form-label fw-semibold"></label>
                             <input asp-for="TotalCopies" class="form-control" type="number" />
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="AvailableCopies" class="form-label fw-semibold"></label>
                             <input asp-for="AvailableCopies" class="form-control" type="number" />
                         </div>
+
                         <div class="col-md-4">
                             <label asp-for="Status" class="form-label fw-semibold"></label>
                             <select asp-for="Status" class="form-select"
                                     asp-items="Html.GetEnumSelectList<LibraryManagementSystem.Models.BookStatus>()">
                             </select>
                         </div>
+
                         <div class="col-md-6">
                             <label asp-for="PageCount" class="form-label fw-semibold"></label>
                             <input asp-for="PageCount" class="form-control" type="number" />
                         </div>
+
                         <div class="col-md-6 d-flex align-items-end pb-1">
                             <div class="form-check">
                                 <input asp-for="IsFeatured" class="form-check-input" type="checkbox" />
@@ -70,14 +87,46 @@
                                 </label>
                             </div>
                         </div>
+
                         <div class="col-12">
                             <label asp-for="Summary" class="form-label fw-semibold"></label>
                             <textarea asp-for="Summary" class="form-control" rows="3"></textarea>
                         </div>
+
+                        @* ── Cover Image Upload ──────────────────── *@
                         <div class="col-12">
-                            <label asp-for="CoverImageUrl" class="form-label fw-semibold"></label>
-                            <input asp-for="CoverImageUrl" class="form-control" />
+                            <label class="form-label fw-semibold">Cover Image</label>
+
+                            @* Show current image if one exists *@
+                            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                            {
+                                <div class="mb-2">
+                                    <p class="small text-muted mb-1">Current cover:</p>
+                                    <img src="@Model.CoverImageUrl"
+                                         alt="Current cover"
+                                         class="rounded shadow-sm"
+                                         style="max-height:150px;max-width:120px;object-fit:cover;" />
+                                </div>
+                            }
+
+                            <input type="file" name="coverImageFile"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.png,.gif,.webp"
+                                   onchange="previewImage(this)" />
+                            <div class="form-text">
+                                Choose a new file to replace the current image.
+                                Leave empty to keep the existing one.
+                            </div>
+
+                            @* Live preview of newly selected image *@
+                            <div id="imagePreview" class="mt-3" style="display:none;">
+                                <p class="small fw-semibold text-muted mb-1">New image preview:</p>
+                                <img id="previewImg" src="" alt="Preview"
+                                     class="rounded shadow-sm"
+                                     style="max-height:200px;max-width:100%;object-fit:contain;" />
+                            </div>
                         </div>
+
                         <div class="col-12 d-flex gap-2 pt-2">
                             <button type="submit" class="btn btn-warning px-4">
                                 <i class="bi bi-check-circle me-1"></i>Save Changes
@@ -85,9 +134,29 @@
                             <a asp-action="Details" asp-route-id="@Model.BookId"
                                class="btn btn-outline-secondary px-4">Cancel</a>
                         </div>
+
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const img = document.getElementById('previewImg');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+    </script>
+}

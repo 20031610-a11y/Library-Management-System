@@ -3,15 +3,12 @@ using LibraryManagementSystem.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register MVC (controllers + views)
 builder.Services.AddControllersWithViews();
 
-// Register the database context with SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration
         .GetConnectionString("DefaultConnection")));
 
-// Register session (used for login state)
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);
@@ -21,7 +18,6 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Auto-create/update database on startup
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider
@@ -36,10 +32,26 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();   // serves CSS, JS, images
+app.UseStaticFiles();
 app.UseRouting();
-app.UseSession();       // must be before UseAuthorization
+app.UseSession();
 app.UseAuthorization();
+
+// ── Explicit routes first to avoid conflicts ──────────────
+app.MapControllerRoute(
+    name: "account",
+    pattern: "Account/{action=Login}",
+    defaults: new { controller = "Account" });
+
+app.MapControllerRoute(
+    name: "admin", 
+    pattern: "Admin/{action=Dashboard}",
+    defaults: new { controller = "Admin" });
+
+app.MapControllerRoute(
+    name: "books",
+    pattern: "Books/{action=Index}/{id?}",
+    defaults: new { controller = "Books" });
 
 app.MapControllerRoute(
     name: "default",

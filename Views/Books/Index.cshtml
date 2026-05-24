@@ -11,19 +11,24 @@
     @if (Context.Session.GetString("UserRole") == "Admin" ||
          Context.Session.GetString("UserRole") == "Librarian")
     {
-        <a asp-action="Create" class="btn btn-success">
+        <a asp-controller="Books" asp-action="Create" class="btn btn-success">
             <i class="bi bi-plus-circle me-1"></i>Add New Book
         </a>
     }
 </div>
 
+<!-- Search & Filter -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+        <form method="get" asp-controller="Books" asp-action="Index"
+              class="row g-2 align-items-end">
             <div class="col-md-6">
-                <label class="form-label small fw-semibold">Search by title, author or ISBN</label>
+                <label class="form-label small fw-semibold">
+                    Search by title, author or ISBN
+                </label>
                 <input type="text" name="search" value="@ViewBag.Search"
-                       class="form-control" placeholder="e.g. Gatsby, Orwell..." />
+                       class="form-control"
+                       placeholder="e.g. Gatsby, Orwell..." />
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-semibold">Filter by genre</label>
@@ -31,7 +36,10 @@
                     <option value="">All Genres</option>
                     @foreach (var g in genres)
                     {
-                        <option value="@g" selected="@(ViewBag.Genre == g ? "selected" : null)">@g</option>
+                        <option value="@g"
+                                selected="@(ViewBag.Genre == g ? "selected" : null)">
+                            @g
+                        </option>
                     }
                 </select>
             </div>
@@ -44,29 +52,60 @@
     </div>
 </div>
 
+<!-- Results -->
 @if (!Model.Any())
 {
     <div class="text-center py-5 text-muted">
         <i class="bi bi-search display-4 d-block mb-3"></i>
         <p class="mb-1">No books found matching your search.</p>
-        <a asp-action="Index" class="btn btn-outline-secondary btn-sm mt-2">Clear search</a>
+        <a asp-controller="Books" asp-action="Index"
+           class="btn btn-outline-secondary btn-sm mt-2">
+            Clear search
+        </a>
     </div>
 }
 else
 {
-    <p class="text-muted small mb-3">Showing <strong>@Model.Count</strong> book(s)</p>
+    <p class="text-muted small mb-3">
+        Showing <strong>@Model.Count</strong> book(s)
+    </p>
+
     <div class="row row-cols-1 row-cols-md-3 g-4">
         @foreach (var book in Model)
         {
             <div class="col">
-                <div class="card h-100 shadow-sm border-0">
-                    <div class="card-body">
+                <div class="card h-100 shadow-sm border-0 book-card">
+
+                    <!-- Cover Image -->
+                    @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                    {
+                        <div class="book-cover-wrapper">
+                            <img src="@book.CoverImageUrl"
+                                 alt="@book.Title cover"
+                                 class="book-cover-img" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="book-cover-placeholder">
+                            <i class="bi bi-book"></i>
+                            <span>No Cover</span>
+                        </div>
+                    }
+
+                    <!-- Card Body -->
+                    <div class="card-body d-flex flex-column">
+
+                        <!-- Genre + Availability badges -->
                         <div class="d-flex justify-content-between mb-2">
                             <span class="badge bg-secondary">@book.Genre</span>
-                            <span class="badge @(book.AvailableCopies > 0 ? "bg-success" : "bg-danger")">
+                            <span class="badge @(book.AvailableCopies > 0
+                                                                  ? "bg-success" : "bg-danger")">
                                 @(book.AvailableCopies > 0 ? "Available" : "Unavailable")
                             </span>
                         </div>
+
+                        <!-- Title & Author -->
                         <h5 class="card-title fw-bold mb-1">@book.Title</h5>
                         <p class="text-muted small mb-1">
                             <i class="bi bi-person me-1"></i>@book.Author
@@ -76,25 +115,97 @@ else
                             &nbsp;&middot;&nbsp;
                             <i class="bi bi-upc-scan me-1"></i>@book.ISBN
                         </p>
+
+                        <!-- Summary (clipped to 2 lines) -->
                         @if (!string.IsNullOrEmpty(book.Summary))
                         {
-                            <p class="card-text small text-muted"
-                               style="display:-webkit-box;-webkit-line-clamp:3;
+                            <p class="card-text small text-muted flex-grow-1"
+                               style="display:-webkit-box;-webkit-line-clamp:2;
                                 -webkit-box-orient:vertical;overflow:hidden">
                                 @book.Summary
                             </p>
                         }
+                        else
+                        {
+                            <p class="flex-grow-1"></p>
+                        }
+
                     </div>
+
+                    <!-- Card Footer -->
                     <div class="card-footer bg-transparent border-0
-                        d-flex justify-content-between align-items-center">
-                        <small class="text-muted">@book.AvailableCopies / @book.TotalCopies copies</small>
-                        <a asp-action="Details" asp-route-id="@book.BookId"
+                        d-flex justify-content-between align-items-center pt-0">
+                        <small class="text-muted">
+                            <i class="bi bi-stack me-1"></i>
+                            @book.AvailableCopies / @book.TotalCopies copies
+                        </small>
+                        <a asp-controller="Books" asp-action="Details"
+                           asp-route-id="@book.BookId"
                            class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-eye me-1"></i>Details
                         </a>
                     </div>
+
                 </div>
             </div>
         }
     </div>
+}
+
+@section Scripts {
+    <style>
+        /* Book card cover image */
+        .book-cover-wrapper {
+            width: 100%;
+            height: 240px;
+            overflow: hidden;
+            background: #f1f1f1;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .book-cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover .book-cover-img {
+            transform: scale(1.04);
+        }
+
+        /* Placeholder when no cover image */
+        .book-cover-placeholder {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+        }
+
+            .book-cover-placeholder i {
+                font-size: 3.5rem;
+                margin-bottom: 8px;
+            }
+
+            .book-cover-placeholder span {
+                font-size: 0.8rem;
+                font-weight: 500;
+            }
+
+        /* Card hover lift */
+        .book-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+            .book-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 28px rgba(0,0,0,0.12) !important;
+            }
+    </style>
 }
